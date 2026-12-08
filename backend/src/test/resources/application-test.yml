@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:carteira-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  cache:
+    type: none
+
+app:
+  jwt:
+    segredo: segredo-de-teste-com-pelo-menos-32-bytes-ok
+    expiracao: 30m
+  admin:
+    email: admin@teste.local
+    senha: Admin@Teste1
+  demo:
+    habilitado: false
+  cotacoes:
+    simulador-habilitado: true
+  cambio:
+    taxa-reserva: 5.00
+
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    root: WARN
+    br.com.vertice.carteira: INFO

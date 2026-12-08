@@ -1,0 +1,81 @@
+:host {
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(52, 211, 153, 0.28), transparent 44%),
+    radial-gradient(circle at 85% 80%, rgba(251, 191, 36, 0.22), transparent 40%),
+    linear-gradient(150deg, #072b25 0%, #0c3b33 55%, #10463d 100%);
+  color: #e5f2ee;
+  padding: 56px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.3rem;
+    color: #fff;
+    svg {
+      color: #34d399;
+    }
+    span {
+      color: #34d399;
+      font-weight: 300;
+    }
+  }
+  h2 {
+    font-size: 2.3rem;
+    line-height: 1.15;
+    margin: 0 0 16px;
+    color: #fff;
+    max-width: 480px;
+  }
+  p {
+    max-width: 440px;
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: grid;
+    gap: 12px;
+    li {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    mat-icon {
+      color: #fbbf24;
+    }
+  }
+  .credito {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    strong {
+      color: #34d399;
+    }
+  }
+  .linhas {
+    position: absolute;
+    right: -40px;
+    bottom: 90px;
+    width: 420px;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 900px) {
+  :host {
+    padding: 32px 24px;
+  }
+  .linhas,
+  ul {
+    display: none !important;
+  }
+}

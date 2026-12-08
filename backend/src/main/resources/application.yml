@@ -1,0 +1,177 @@
+spring:
+  application:
+    name: carteira-acoes
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  cache:
+    type: caffeine
+    cache-names: cotacoes,cambio,cvm-corretoras
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=5m
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+  jackson:
+    default-property-inclusion: always
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      # Módulo 11: campo desconhecido no corpo = 400 (evita mass assignment, ex.: "papel":"ADMIN")
+      fail-on-unknown-properties: true
+
+server:
+  port: ${PORT:8085}
+  error:
+    include-stacktrace: never
+    include-message: never
+  shutdown: graceful
+
+# ------------------------------------------------------------------
+# Aplicação
+# ------------------------------------------------------------------
+app:
+  autor: João Augusto
+  cors:
+    origens-permitidas: ${CORS_ORIGINS:http://localhost:4200,http://localhost}
+  jwt:
+    # Em produção o segredo vem SEMPRE da variável de ambiente (Módulo 11 — gestão de segredos).
+    segredo: ${JWT_SECRET:}
+    emissor: ${JWT_ISSUER:vertice-invest}
+    expiracao: ${JWT_EXPIRATION:60m}
+  admin:
+    email: ${APP_ADMIN_EMAIL:}
+    senha: ${APP_ADMIN_SENHA:}
+    nome: ${APP_ADMIN_NOME:Administrador}
+  login:
+    max-tentativas: 5
+    janela: 5m
+  cotacoes:
+    # Se nenhum provedor externo responder, usa o simulador (útil sem internet / sem chave de API).
+    simulador-habilitado: ${COTACOES_SIMULADOR:true}
+    atualizacao-automatica: ${COTACOES_AUTO:false}
+    intervalo-atualizacao: ${COTACOES_INTERVALO:PT15M}
+  cambio:
+    taxa-reserva: ${CAMBIO_TAXA_RESERVA:5.50}
+
+integracoes:
+  brapi:
+    url: ${BRAPI_URL:https://brapi.dev/api}
+    token: ${BRAPI_TOKEN:}
+  twelve-data:
+    url: ${TWELVE_DATA_URL:https://api.twelvedata.com}
+    api-key: ${TWELVE_DATA_API_KEY:demo}
+  ptax:
+    url: ${PTAX_URL:https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata}
+  brasil-api:
+    url: ${BRASIL_API_URL:https://brasilapi.com.br/api}
+  cnpj-ws:
+    url: ${CNPJ_WS_URL:https://publica.cnpj.ws}
+  cvm-dados:
+    url: ${CVM_DATA_URL:https://dados.cvm.gov.br/dados/INTERMED/CAD/DADOS}
+
+spring.cloud.openfeign:
+  client:
+    config:
+      default:
+        connect-timeout: 4000
+        read-timeout: 8000
+        logger-level: basic
+      cvmDados:
+        read-timeout: 30000
+
+# ------------------------------------------------------------------
+# Módulo 13 — Observabilidade
+# ------------------------------------------------------------------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus      # só o necessário; nada de env, beans, heapdump
+  endpoint:
+    health:
+      probes:
+        enabled: true                        # /actuator/health/liveness e /readiness
+      show-details: never
+  info:
+    env:
+      enabled: true
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING:1.0}   # laboratório; em produção, amostre (ex.: 0.1)
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACES_URL:http://localhost:4318/v1/traces}
+      export:
+        enabled: ${OTLP_ENABLED:false}
+  observations:
+    key-values:
+      application: carteira-acoes
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 100ms,200ms,500ms
+
+info:
+  app:
+    nome: Vértice Invest — Carteira de Ações
+    autor: João Augusto
+    versao: 1.0.0
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}             # JSON no padrão Elastic Common Schema
+  level:
+    br.com.vertice.carteira: INFO
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:file:./data/carteira-dev;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+app:
+  jwt:
+    # Segredo SOMENTE para desenvolvimento local. Produção exige JWT_SECRET (ver .env.example).
+    segredo: ${JWT_SECRET:dev-only-segredo-local-com-pelo-menos-32-bytes!!}
+  admin:
+    email: ${APP_ADMIN_EMAIL:admin@vertice.local}
+    senha: ${APP_ADMIN_SENHA:Admin@2026}
+  demo:
+    habilitado: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/carteira_acoes}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+app:
+  demo:
+    habilitado: ${APP_DEMO:false}

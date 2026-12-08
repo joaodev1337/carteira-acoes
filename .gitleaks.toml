@@ -1,0 +1,20 @@
+# gitleaks (Módulo 11): regras padrão + exceções TRIADAS.
+# Os valores abaixo são de DESENVOLVIMENTO/TESTE, documentados no README e sem uso em produção
+# (em prod o JWT_SECRET e a senha do admin vêm de variáveis de ambiente — ver .env.example).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Segredos de dev/teste conhecidos (triagem T-02 em security/triagem.md)"
+paths = [
+  '''frontend/node_modules/''',
+  '''backend/target/''',
+  '''security/relatorios/''',
+  '''perf/resultados/''',
+  '''backend/data/''',
+]
+regexes = [
+  '''dev-only-segredo-local-com-pelo-menos-32-bytes!!''',
+  '''segredo-de-teste-com-pelo-menos-32-bytes-ok''',
+  '''troque-por-um-segredo-aleatorio''',
+]

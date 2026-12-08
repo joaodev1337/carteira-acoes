@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Falsos positivos TRIADOS (Módulo 11). Cada exclusão é estreita (classe + padrão) e tem
+     justificativa registrada em security/triagem.md. Nunca excluir categorias inteiras. -->
+<FindBugsFilter>
+  <!-- T-01: o X-Correlation-Id só é ecoado depois de casar com [A-Za-z0-9-]{8,64}; CR/LF e
+       qualquer outro caractere são recusados e trocados por um UUID. Coberto pelo teste
+       ObservabilidadeIntegrationTest.devolveOuGeraIdentificadorDeCorrelacao. -->
+  <Match>
+    <Class name="br.com.vertice.carteira.observability.CorrelationIdFilter"/>
+    <Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER"/>
+  </Match>
+</FindBugsFilter>

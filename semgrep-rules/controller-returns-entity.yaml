@@ -1,0 +1,27 @@
+rules:
+  - id: controller-returns-entity
+    languages: [java]
+    severity: ERROR
+    message: >-
+      Controller devolvendo entidade JPA ($TIPO) diretamente. Isso vaza campos internos
+      (hash de senha, versão, relacionamentos lazy) e acopla a API ao banco. Devolva um DTO
+      (record *Response) — regra do projeto Vértice Invest, Módulo 11 (OWASP API3: exposição excessiva).
+    metadata:
+      category: security
+      owasp: "API3:2023 Broken Object Property Level Authorization"
+      cwe: "CWE-213: Exposure of Sensitive Information Due to Incompatible Policies"
+    patterns:
+      - pattern-inside: |
+          @$CTRL(...)
+          class $C { ... }
+      - metavariable-regex:
+          metavariable: $CTRL
+          regex: ^(RestController|Controller)$
+      - pattern-either:
+          - pattern: |
+              public $TIPO $M(...) { ... }
+          - pattern: |
+              public $W<$TIPO> $M(...) { ... }
+      - metavariable-regex:
+          metavariable: $TIPO
+          regex: ^(Usuario|Acao|Carteira|Corretora|Operacao|Posicao|HistoricoCotacao)$

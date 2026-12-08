@@ -1,0 +1,32 @@
+# segredos
+.env
+*.env.local
+
+# backend
+backend/target/
+backend/data/
+*.log
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# relatórios gerados localmente
+security/relatorios/
+perf/resultados/
+
+# IDE / SO
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+Thumbs.db
+
+# anotações pessoais de apresentação (ficam só no computador)
+PASSAGEM.md
+GUIA-APRESENTACAO.md
+TUTORIAL-INTELLIJ-NAVEGADOR-TESTES.pdf
+docs/tutorial-intellij-navegador-testes.html

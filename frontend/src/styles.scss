@@ -1,0 +1,386 @@
+@use '@angular/material' as mat;
+
+/* ============================================================
+   Vértice Invest — identidade visual
+   Verde-petróleo + âmbar, cartões claros, números tabulares.
+   ============================================================ */
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$cyan-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: (
+        plain-family: "'Segoe UI', 'Inter', system-ui, sans-serif",
+        brand-family: "'Segoe UI', 'Inter', system-ui, sans-serif",
+      ),
+      density: -1,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-color: #0f5e57,
+      filled-label-text-color: #fff,
+      filled-container-shape: 10px,
+      outlined-container-shape: 10px,
+      text-container-shape: 10px,
+    )
+  );
+}
+
+:root {
+  --cor-fundo: #f3f5f2;
+  --cor-cartao: #ffffff;
+  --cor-borda: #e2e8e4;
+  --cor-texto: #15231f;
+  --cor-suave: #5f6f69;
+  --cor-marca: #0f5e57;
+  --cor-marca-clara: #e3f2ef;
+  --cor-ambar: #d97706;
+  --cor-positivo: #047857;
+  --cor-negativo: #c62828;
+  --raio: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--cor-marca);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+}
+
+/* ---------- estrutura de página ---------- */
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 2px 0 4px;
+    font-size: 1.7rem;
+    font-weight: 700;
+  }
+  p {
+    margin: 0;
+    color: var(--cor-suave);
+  }
+  .sobretitulo {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--cor-ambar);
+  }
+  .acoes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
+
+.cartao {
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 20px 22px;
+  box-shadow: 0 1px 2px rgba(16, 40, 34, 0.04);
+
+  > h2,
+  > header h2 {
+    font-size: 1.02rem;
+    margin: 0 0 14px;
+  }
+  > header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    h2 {
+      margin: 0;
+    }
+  }
+}
+
+.grade {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.grade-kpi {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.grade-2 {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.grade-cartoes {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+}
+@media (max-width: 1100px) {
+  .grade-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- KPI ---------- */
+.kpi {
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--cor-marca);
+  }
+  &.tom-positivo::before {
+    background: var(--cor-positivo);
+  }
+  &.tom-negativo::before {
+    background: var(--cor-negativo);
+  }
+  .kpi-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--cor-suave);
+    mat-icon {
+      color: var(--cor-marca);
+      opacity: 0.75;
+    }
+  }
+  .kpi-rotulo {
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .kpi-valor {
+    display: block;
+    font-size: 1.55rem;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  &.tom-positivo .kpi-valor {
+    color: var(--cor-positivo);
+  }
+  &.tom-negativo .kpi-valor {
+    color: var(--cor-negativo);
+  }
+  .kpi-detalhe {
+    color: var(--cor-suave);
+    font-size: 0.78rem;
+  }
+}
+
+/* ---------- tabelas ---------- */
+.tabela-rolagem {
+  overflow-x: auto;
+}
+table.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--cor-suave);
+    font-weight: 600;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--cor-borda);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #eef2ef;
+    vertical-align: middle;
+  }
+  tr:last-child td {
+    border-bottom: 0;
+  }
+  tbody tr:hover {
+    background: #f8faf8;
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .acoes-linha {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.ticker {
+  display: inline-block;
+  font-weight: 700;
+  font-family: 'Cascadia Mono', 'Consolas', monospace;
+  background: var(--cor-marca-clara);
+  color: var(--cor-marca);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef2ef;
+  color: var(--cor-suave);
+
+  &.compra {
+    background: #e0f2ec;
+    color: var(--cor-positivo);
+  }
+  &.venda {
+    background: #fdecea;
+    color: var(--cor-negativo);
+  }
+  &.admin {
+    background: #fff3d6;
+    color: #8a5300;
+  }
+  &.inativo {
+    background: #f1f1f1;
+    color: #888;
+  }
+  &.simulado {
+    background: #ede9fe;
+    color: #5b21b6;
+  }
+}
+
+.positivo {
+  color: var(--cor-positivo);
+}
+.negativo {
+  color: var(--cor-negativo);
+}
+.neutro {
+  color: var(--cor-suave);
+}
+.suave {
+  color: var(--cor-suave);
+}
+.miudo {
+  font-size: 0.8rem;
+}
+
+/* ---------- filtros / formulários ---------- */
+.barra-filtros {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  mat-form-field {
+    min-width: 220px;
+  }
+}
+.formulario {
+  display: grid;
+  gap: 4px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  .largo {
+    grid-column: 1 / -1;
+  }
+}
+.linha-botoes {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* ---------- estados ---------- */
+.vazio {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--cor-suave);
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: #a9bab4;
+  }
+  strong {
+    display: block;
+    color: var(--cor-texto);
+    margin: 6px 0 4px;
+  }
+  p {
+    margin: 0 0 12px;
+  }
+}
+.grafico-indisponivel {
+  padding: 24px;
+  text-align: center;
+  color: var(--cor-suave);
+  font-size: 0.85rem;
+}
+.carregando {
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+
+.botao-perigo.mat-mdc-unelevated-button:not(:disabled) {
+  background: var(--cor-negativo);
+  color: #fff;
+}
+
+/* ---------- avisos ---------- */
+.mat-mdc-snack-bar-container {
+  &.aviso-sucesso {
+    --mat-snack-bar-container-color: #064e3b;
+    --mat-snack-bar-button-color: #6ee7b7;
+  }
+  &.aviso-alerta {
+    --mat-snack-bar-container-color: #7c4a03;
+    --mat-snack-bar-button-color: #fde68a;
+  }
+  &.aviso-erro {
+    --mat-snack-bar-container-color: #7f1d1d;
+    --mat-snack-bar-button-color: #fecaca;
+  }
+}

@@ -1,0 +1,47 @@
+name: Revisão de PR (agente)
+
+# pull_request (não pull_request_target): o código do PR roda sem segredos de escrita.
+# Os scripts e prompts vêm da BASE (.confiavel/), para um PR não conseguir trocar o próprio revisor.
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  revisar:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Código do PR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scripts confiáveis da base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .confiavel
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            .agents
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+      - name: Diff do PR
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git diff --unified=3 "$BASE"...HEAD -- . ':!**/package-lock.json' > pr.diff
+      - name: Instala o agente
+        run: AGENT=opencode .confiavel/scripts/agent-install.sh
+      - name: Revisão (somente leitura)
+        env:
+          AGENT: opencode
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: .confiavel/scripts/agent-run.sh .confiavel/.agents/prompts/ci-revisao.md pr.diff > revisao.md
+      - name: Resultado no resumo do job
+        run: cat revisao.md >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,39 @@
+{
+  "servico": "carteira-acoes",
+  "autor": "João Augusto",
+  "janela": "30d",
+  "slos": [
+    {
+      "id": "disponibilidade-api",
+      "descricao": "Requisições da API respondidas sem erro 5xx",
+      "sli": "1 - (sum(rate(http_server_requests_seconds_count{application=\"carteira-acoes\",status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{application=\"carteira-acoes\"}[5m])))",
+      "objetivo": 0.995,
+      "k6": "http_req_failed rate<0.01"
+    },
+    {
+      "id": "latencia-listagem",
+      "descricao": "p95 das listagens paginadas (/api/acoes, /api/operacoes) abaixo de 200 ms",
+      "sli": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"carteira-acoes\",uri=~\"/api/(acoes|operacoes)\"}[5m])))",
+      "objetivo_ms": 200,
+      "k6": "http_req_duration{tipo:listagem} p(95)<200"
+    },
+    {
+      "id": "latencia-consulta",
+      "descricao": "p95 das consultas (/api/carteiras/{id}/resumo, /api/auth/me) abaixo de 100 ms",
+      "sli": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"carteira-acoes\",uri=~\"/api/carteiras/\\\\{id\\\\}/resumo|/api/auth/me\"}[5m])))",
+      "objetivo_ms": 100,
+      "k6": "http_req_duration{tipo:consulta} p(95)<100"
+    },
+    {
+      "id": "integracoes-externas",
+      "descricao": "Chamadas a Brapi/Twelve Data/PTAX/BrasilAPI/CVM com sucesso (o resto cai no fallback)",
+      "sli": "sum(rate(carteira_integracoes_chamadas_seconds_count{resultado=\"sucesso\"}[15m])) / sum(rate(carteira_integracoes_chamadas_seconds_count[15m]))",
+      "objetivo": 0.95
+    }
+  ],
+  "metricas_de_negocio": [
+    "carteira_login_tentativas_total{resultado}",
+    "carteira_operacoes_registradas_total{tipo}",
+    "carteira_integracoes_chamadas_seconds{servico,resultado}"
+  ]
+}

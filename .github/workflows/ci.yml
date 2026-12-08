@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — testes + JaCoCo + SpotBugs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Formatação (Spotless)
+        run: ./mvnw -B spotless:check
+      - name: Testes, cobertura e gate JaCoCo (80% linhas / 70% ramos)
+        run: ./mvnw -B verify
+      - name: SpotBugs + Find Security Bugs
+        run: ./mvnw -B -DskipTests spotbugs:check
+      - name: Relatório JaCoCo
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: jacoco-backend
+          path: backend/target/site/jacoco/
+          retention-days: 14
+
+  frontend:
+    name: Frontend — build + Vitest com cobertura
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Formatação (Prettier)
+        run: npm run format:check
+      - name: Testes + cobertura (gate 85% linhas)
+        run: npm run test:coverage
+      - name: Build de produção
+        run: npm run build
+      - name: Relatório de cobertura (Vitest/v8)
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cobertura-frontend
+          path: frontend/coverage/
+          retention-days: 14
+
+  perf-gate:
+    name: Gate de desempenho (k6)
+    needs: backend
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Sobe a API (perfil dev, H2, dados de demonstração)
+        working-directory: backend
+        run: |
+          ./mvnw -B -q -DskipTests package
+          nohup java -jar target/carteira-acoes-api-*.jar > ../api.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:8085/actuator/health/readiness && break
+            sleep 2
+          done
+      - name: k6 — limiares do SLO
+        run: docker run --rm -i --network host -v "$PWD:/out" -e BASE_URL=http://localhost:8085 grafana/k6:2.3.0 run --summary-export=/out/k6-resumo.json - < perf/carteira.js
+      - name: Resumo para o digest de observabilidade
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: k6-resumo
+          path: |
+            k6-resumo.json
+            api.log
+          retention-days: 7

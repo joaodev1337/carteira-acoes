@@ -1,0 +1,38 @@
+name: Triagem de falhas (agente)
+
+# Quando o CI falha na main, um agente SOMENTE LEITURA lê o log e abre um resumo no job.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  triagem:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+      - name: Baixa o log da execução que falhou
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed > falha.log || true
+      - name: Instala o agente (versão fixada)
+        run: AGENT=opencode ./scripts/agent-install.sh
+      - name: Triagem
+        env:
+          AGENT: opencode
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: ./scripts/agent-run.sh .agents/prompts/ci-triagem.md falha.log > triagem.md
+      - name: Publica no resumo do job
+        run: cat triagem.md >> "$GITHUB_STEP_SUMMARY"

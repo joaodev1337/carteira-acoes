@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Módulo 11: o gate do SpotBugs só reprova o build por achados da categoria SECURITY
+     (regras do Find Security Bugs). Demais categorias ficam no relatório, sem bloquear. -->
+<FindBugsFilter>
+  <Match>
+    <Bug category="SECURITY"/>
+  </Match>
+</FindBugsFilter>

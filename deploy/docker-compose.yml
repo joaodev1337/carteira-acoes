@@ -1,0 +1,59 @@
+# Vértice Invest — ambiente completo
+#   cp .env.example .env   (e troque os segredos)
+#   docker compose -f deploy/docker-compose.yml --env-file .env up -d --build
+#   http://localhost:8088  → aplicação      |  com --profile observabilidade: Grafana em http://localhost:3000
+name: vertice-invest
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: carteira_acoes
+      POSTGRES_USER: ${DB_USERNAME:-carteira}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d carteira_acoes"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ../backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/carteira_acoes
+      DB_USERNAME: ${DB_USERNAME:-carteira}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET (>= 32 caracteres) no .env}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:?defina APP_ADMIN_EMAIL}
+      APP_ADMIN_SENHA: ${APP_ADMIN_SENHA:?defina APP_ADMIN_SENHA}
+      APP_DEMO: ${APP_DEMO:-true}
+      CORS_ORIGINS: http://localhost:8088
+      BRAPI_TOKEN: ${BRAPI_TOKEN:-}
+      TWELVE_DATA_API_KEY: ${TWELVE_DATA_API_KEY:-demo}
+      OTLP_ENABLED: ${OTLP_ENABLED:-false}
+      OTLP_TRACES_URL: http://lgtm:4318/v1/traces
+    expose:
+      - "8085"
+
+  web:
+    build: ../frontend
+    depends_on:
+      - api
+    ports:
+      - "8088:8080"
+
+  # Grafana + Prometheus + Tempo + Loki + coletor OTel num container (Módulo 13)
+  lgtm:
+    image: grafana/otel-lgtm:0.34.0
+    profiles: [observabilidade]
+    ports:
+      - "3000:3000"
+      - "4318:4318"
+
+volumes:
+  dados-postgres:
