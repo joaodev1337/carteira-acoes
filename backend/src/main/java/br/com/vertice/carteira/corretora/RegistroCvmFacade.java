@@ -31,6 +31,9 @@ import org.springframework.stereotype.Component;
 public class RegistroCvmFacade {
 
   private static final long TAMANHO_MAXIMO_CSV = 20L * 1024 * 1024; // proteção contra zip bomb
+  private static final String BOM = String.valueOf((char) 0xFEFF);
+  private static final String BOM_UTF8_COMO_LATIN1 =
+      new String(new char[] {(char) 0xEF, (char) 0xBB, (char) 0xBF});
 
   private final BrasilApiClient brasilApi;
   private final CvmDadosClient cvmDados;
@@ -130,9 +133,17 @@ public class RegistroCvmFacade {
   private static Map<String, Integer> indices(String[] cabecalho) {
     Map<String, Integer> m = new HashMap<>();
     for (int i = 0; i < cabecalho.length; i++) {
-      m.put(cabecalho[i].trim().replace("﻿", ""), i);
+      m.put(semBom(cabecalho[i]).trim(), i);
     }
     return m;
+  }
+
+  /**
+   * O CSV da CVM é lido em ISO-8859-1; um BOM UTF-8 no início do arquivo chega como "ï»¿" e um BOM
+   * já decodificado chega como U+FEFF. Os dois precisam sair do nome da primeira coluna.
+   */
+  static String semBom(String nome) {
+    return nome.replace(BOM_UTF8_COMO_LATIN1, "").replace(BOM, "");
   }
 
   private static String campo(String[] valores, Map<String, Integer> col, String nome) {

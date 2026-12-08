@@ -60,8 +60,10 @@ app:
   cotacoes:
     # Se nenhum provedor externo responder, usa o simulador (útil sem internet / sem chave de API).
     simulador-habilitado: ${COTACOES_SIMULADOR:true}
-    atualizacao-automatica: ${COTACOES_AUTO:false}
+    # Ligado por padrão: as cotações reais (Brapi/Twelve Data) são renovadas sozinhas a cada 15 min
+    atualizacao-automatica: ${COTACOES_AUTO:true}
     intervalo-atualizacao: ${COTACOES_INTERVALO:PT15M}
+    atraso-inicial: ${COTACOES_ATRASO_INICIAL:PT20S}
   cambio:
     taxa-reserva: ${CAMBIO_TAXA_RESERVA:5.50}
 

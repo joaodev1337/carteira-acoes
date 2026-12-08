@@ -7,7 +7,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Atualização periódica das cotações (desligada por padrão: app.cotacoes.atualizacao-automatica).
+ * Atualização periódica das cotações (ligada por padrão; desligue com
+ * app.cotacoes.atualizacao-automatica=false).
  */
 @Slf4j
 @Component
@@ -19,7 +20,7 @@ public class AtualizadorCotacoesAgendado {
 
   @Scheduled(
       fixedDelayString = "${app.cotacoes.intervalo-atualizacao:PT15M}",
-      initialDelayString = "PT1M")
+      initialDelayString = "${app.cotacoes.atraso-inicial:PT20S}")
   public void atualizar() {
     var resultado = acaoService.atualizarTodas();
     log.atInfo()

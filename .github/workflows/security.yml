@@ -32,7 +32,7 @@ jobs:
         run: >-
           semgrep scan --metrics=off --error
           --config p/java --config p/secrets --config p/owasp-top-ten --config semgrep-rules/
-          --exclude 'semgrep-rules/*.java'
+          --exclude 'semgrep-rules/*.java' --exclude 'graphify-out'
           --sarif --output semgrep.sarif
       - uses: github/codeql-action/upload-sarif@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
         if: always()

@@ -8,11 +8,15 @@ Projeto **Vértice Invest** (carteira de ações B3 + EUA), criado por **João A
 - `scripts/` — gate de segurança, executor de agente, digest de observabilidade.
 - `security/`, `semgrep-rules/` — Módulo 11. `.agents/prompts/` — prompts do CI (Módulo 12).
 - `perf/`, `observability/` — Módulo 13.
+- `docs/` — PRD, RFC, ADRs, especificações SDD (cada cenário aponta para um teste) e TDD.
+  Antes de mudar uma regra, leia a spec em `docs/sdd/` e o ADR correspondente.
+- `graphify-out/` — grafo do código (Graphify). Para entender dependências, leia
+  `graphify-out/GRAPH_REPORT.md` antes de varrer arquivos; regenere com `graphify update .`.
 
 ## Comandos
-- Backend: `cd backend && ./mvnw verify` (testes + JaCoCo gate 80% linhas / 70% ramos)
+- Backend: `cd backend && ./mvnw verify` (testes + JaCoCo gate 85% linhas / 85% ramos)
 - Segurança do bytecode: `cd backend && ./mvnw compile spotbugs:check`
-- Frontend: `cd frontend && npm run test:coverage` (Vitest + v8, gate 85% linhas)
+- Frontend: `cd frontend && npm run test:coverage` (Vitest + v8, gate 85% statements/linhas/funções/ramos)
 - Gate de segurança completo: `./scripts/security_gate.sh`
 - Carga: `docker run --rm -i --network host grafana/k6:2.3.0 run - < perf/carteira.js`
 

@@ -18,6 +18,8 @@ nunca uma categoria inteira). Processo descrito em `.agents/prompts/triagem-segu
 | T-10 | OSV-Scanner | `GHSA-pc63-qcmh-9cmg` (spring-webmvc 6.2.19, `XsltView`) | dependência | **Aceito: não aplicável** | Sem correção na linha 6.2. O projeto não usa `XsltView` nem XSLT. Prazo em `osv-scanner.toml`. |
 | T-11 | OSV-Scanner | Bouncy Castle 1.80.2, commons-lang3 3.17.0, OpenTelemetry 1.62.0 (4 GHSAs) | `backend/pom.xml` | **Corrigido** | Versões forçadas no `pom.xml`: bcprov 1.87, commons-lang3 3.22.0, OpenTelemetry 1.68.0. |
 | T-12 | Semgrep | `generic.nginx.security.request-host-used` | `frontend/nginx.conf` | **Corrigido** | O nginx não repassa mais o `Host` do cliente (`proxy_set_header Host $proxy_host`); o Swagger usa URL relativa (`OpenApiConfig`). |
+| T-13 | Semgrep / gitleaks | Pasta `graphify-out/` excluída da varredura | `security.yml`, `security_gate.sh`, `.gitleaks.toml` | **Aceito: arquivo gerado** | `graph.html`/`graph.json` são gerados pelo Graphify a partir do próprio código do repositório, que já é varrido; o HTML embute a biblioteca de visualização de terceiros e não é servido pela aplicação. Regerar com `graphify update .`. |
+| T-14 | JaCoCo (qualidade) | BOM UTF-8 no CSV da CVM não era reconhecido | `RegistroCvmFacade` | **Corrigido** | Achado por um teste vermelho ao subir a cobertura de ramos para 85% (08/12/2026): o cabeçalho vinha como `ï»¿CNPJ_CIA`. `semBom(...)` remove o BOM; coberto por `RegistroCvmFacadeTest`. |
 
 ## Como registrar um novo achado
 

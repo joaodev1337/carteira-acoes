@@ -30,3 +30,8 @@ PASSAGEM.md
 GUIA-APRESENTACAO.md
 TUTORIAL-INTELLIJ-NAVEGADOR-TESTES.pdf
 docs/tutorial-intellij-navegador-testes.html
+
+# Graphify: só o resultado vai ao git; cache e estado local não
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/manifest.json

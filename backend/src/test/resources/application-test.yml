@@ -17,6 +17,7 @@ app:
     habilitado: false
   cotacoes:
     simulador-habilitado: true
+    atualizacao-automatica: false
   cambio:
     taxa-reserva: 5.00
 

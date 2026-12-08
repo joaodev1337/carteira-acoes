@@ -28,6 +28,15 @@ preço médio ponderado, lucro realizado e não realizado, tudo consolidado em r
 Se um provedor de cotação cair (ou exigir chave), um **simulador determinístico** cobre apenas
 os tickers conhecidos e marca a fonte como `SIMULADO` — nunca inventa preço para ticker inexistente.
 
+As cotações reais são **renovadas sozinhas a cada 15 minutos** (a primeira 20 s depois que o
+backend sobe). Ajuste com `COTACOES_AUTO=false` ou `COTACOES_INTERVALO=PT5M`. Para ter preço real
+em **todos** os tickers, crie as chaves gratuitas em brapi.dev e twelvedata.com e defina:
+
+```powershell
+$env:BRAPI_TOKEN = "seu_token"
+$env:TWELVE_DATA_API_KEY = "sua_chave"
+```
+
 ## Como rodar (desenvolvimento)
 
 Pré-requisitos: **Java 17+**, **Node 22+** (testado no 24). Portas: API **8085**, frontend **4200**.
@@ -66,10 +75,49 @@ npm run test:coverage
 start coverage\frontend\index.html
 ```
 
-| Relatório | Gate mínimo | Resultado atual |
+| Relatório | Gate mínimo (o build falha abaixo disso) | Resultado atual |
 |-----------|-------------|-----------------|
-| JaCoCo (backend, 104 testes) | 80% linhas / 70% ramos | **95,6% linhas / 78,1% ramos** |
-| Vitest v8 (frontend, 78 testes) | 85% linhas / 75% ramos | **98,1% linhas / 87,3% ramos** |
+| JaCoCo (backend, 142 testes) | **85% linhas / 85% ramos** | **97,7% linhas / 89,1% ramos** |
+| Vitest v8 (frontend, 78 testes) | **85% statements, linhas, funções e ramos** | **98,1% linhas / 87,3% ramos / 89,0% funções / 95,9% statements** |
+
+No GitHub, cada execução do workflow **CI** publica os dois relatórios como artefatos
+(`jacoco-backend` e `cobertura-frontend`). Como os testes guiaram o código: [docs/tdd/TDD.md](docs/tdd/TDD.md).
+
+## Documentação (PRD, RFC, ADR, SDD, TDD)
+
+Índice e fluxo entre os documentos: **[docs/README.md](docs/README.md)**.
+
+| Documento | Arquivo |
+|-----------|---------|
+| PRD — requisitos do produto | [docs/prd/PRD-001-carteira-de-acoes.md](docs/prd/PRD-001-carteira-de-acoes.md) |
+| RFC — proposta de arquitetura | [docs/rfc/RFC-001-arquitetura-da-plataforma.md](docs/rfc/RFC-001-arquitetura-da-plataforma.md) |
+| ADR — 10 decisões de arquitetura | [docs/adr/](docs/adr/README.md) |
+| SDD — especificações com cenários ligados aos testes | [docs/sdd/](docs/sdd/README.md) |
+| TDD — ciclo vermelho/verde/refatorar e cobertura | [docs/tdd/TDD.md](docs/tdd/TDD.md) |
+
+## Graphify (grafo de conhecimento do código)
+
+A pasta [`graphify-out/`](graphify-out) tem o grafo do projeto gerado pelo
+[Graphify](https://pypi.org/project/graphifyy/) (extração AST, sem LLM): classes, componentes,
+serviços, testes e as ligações entre eles, agrupados em comunidades.
+
+- `graphify-out/graph.html` — grafo interativo: abra no navegador (`start graphify-out\graph.html`),
+  dê zoom, clique num nó para ver vizinhos e use a busca.
+- `graphify-out/GRAPH_REPORT.md` — resumo: nós centrais ("god nodes"), comunidades e ligações surpreendentes.
+- `graphify-out/graph.json` — o grafo em JSON (para agentes de IA consultarem a estrutura).
+
+Para regerar depois de mudar o código (precisa de Python 3.10+ ou Docker):
+
+```powershell
+pip install "graphifyy[sql]"
+graphify update .
+```
+
+Sem Python, pelo Docker (copie o projeto sem `node_modules`/`target` antes, para ficar rápido):
+
+```powershell
+docker run --rm -v "${PWD}:/repo" -w /repo python:3.13-slim sh -c "pip install -q 'graphifyy[sql]' && graphify update ."
+```
 
 ## Segurança: área de admin × investidor
 

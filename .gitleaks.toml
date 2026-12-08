@@ -12,6 +12,7 @@ paths = [
   '''security/relatorios/''',
   '''perf/resultados/''',
   '''backend/data/''',
+  '''graphify-out/''',  # grafo GERADO pelo Graphify a partir do próprio código já varrido
 ]
 regexes = [
   '''dev-only-segredo-local-com-pelo-menos-32-bytes!!''',

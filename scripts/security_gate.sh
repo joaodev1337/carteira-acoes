@@ -31,7 +31,7 @@ if docker run --rm -v "$RAIZ:/src" -w /src "$SEMGREP_IMG" semgrep scan \
     --metrics=off --error --quiet \
     --config p/java --config p/secrets --config p/owasp-top-ten \
     --config semgrep-rules/ \
-    --exclude 'semgrep-rules/*.java' --exclude 'frontend/node_modules' --exclude 'backend/target' \
+    --exclude 'semgrep-rules/*.java' --exclude 'graphify-out' --exclude 'frontend/node_modules' --exclude 'backend/target' \
     --sarif --output security/relatorios/semgrep.sarif; then
   ok "Semgrep sem achados bloqueantes"
 else
