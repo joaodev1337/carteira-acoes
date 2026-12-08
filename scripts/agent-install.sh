@@ -8,7 +8,8 @@ CLAUDE_CODE_VERSAO="2.1.337"
 CODEX_VERSAO="0.174.0"
 
 case "$AGENT" in
-  opencode) npm install --global --ignore-scripts "opencode-ai@${OPENCODE_VERSAO}" ;;
+  # opencode precisa do postinstall (liga o binário da plataforma); a versão continua fixada
+  opencode) npm install --global "opencode-ai@${OPENCODE_VERSAO}" ;;
   claude)   npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSAO}" ;;
   codex)    npm install --global --ignore-scripts "@openai/codex@${CODEX_VERSAO}" ;;
   omp)      echo "omp: usar a imagem fornecida pelo curso" ;;

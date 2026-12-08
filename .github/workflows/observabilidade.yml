@@ -2,18 +2,26 @@ name: Observabilidade (digest + agente)
 
 # Depois do CI na main: transforma o resumo do k6 em digest de SLO e pede uma análise curta.
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- triagem T-07: só main/push do próprio repo, permissões de leitura
     workflows: [CI]
     types: [completed]
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
 jobs:
   digest:
-    if: github.event.workflow_run.head_branch == 'main'
+    name: Digest de SLO + análise (agente)
+    if: >-
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
-      actions: read
+      actions: read # ler log/artefato da execução do CI que disparou este workflow
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,9 +47,11 @@ jobs:
         run: ./scripts/agent-run.sh .agents/prompts/obs-analise.md digest.md > analise.md
       - name: Resumo do job
         run: |
-          cat digest.md >> "$GITHUB_STEP_SUMMARY"
-          echo >> "$GITHUB_STEP_SUMMARY"
-          cat analise.md >> "$GITHUB_STEP_SUMMARY"
+          {
+            cat digest.md
+            echo
+            cat analise.md
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Falha se SLO violado
         if: steps.digest.outcome == 'failure'
         run: exit 1

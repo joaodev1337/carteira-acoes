@@ -1,0 +1,18 @@
+# OSV-Scanner (Módulo 11): vulnerabilidades TRIADAS sem correção disponível na linha 6.2 do Spring.
+# Cada exceção tem prazo (ignoreUntil) e está registrada em security/triagem.md (T-08 a T-10).
+# A correção só existe no Spring Framework 7.0.9 (Spring Boot 4); revisar a cada atualização do Boot.
+
+[[IgnoredVulns]]
+id = "GHSA-549f-4rpc-3rw9"
+ignoreUntil = 2027-03-08
+reason = "T-08: XSS via EscapedErrors só afeta views renderizadas no servidor (JSP/FreeMarker/Thymeleaf com BindingResult). A API é REST pura e devolve JSON; não há views nem EscapedErrors."
+
+[[IgnoredVulns]]
+id = "GHSA-j9f9-w8pj-32f8"
+ignoreUntil = 2027-03-08
+reason = "T-09: corrupção de fluxo SSE ao renderizar fragmentos (FragmentsRendering). A API não usa Server-Sent Events, SseEmitter nem FragmentsRendering."
+
+[[IgnoredVulns]]
+id = "GHSA-pc63-qcmh-9cmg"
+ignoreUntil = 2027-03-08
+reason = "T-10: limitação de caminho em XsltView. A API não usa XsltView nem XSLT."

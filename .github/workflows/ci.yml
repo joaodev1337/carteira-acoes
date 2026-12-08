@@ -95,7 +95,7 @@ jobs:
         run: |
           ./mvnw -B -q -DskipTests package
           nohup java -jar target/carteira-acoes-api-*.jar > ../api.log 2>&1 &
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             curl -fs http://localhost:8085/actuator/health/readiness && break
             sleep 2
           done

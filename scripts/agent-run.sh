@@ -46,6 +46,13 @@ if [ "$DRY_RUN" = "1" ]; then
   exit 0
 fi
 
+# Sem chave de API configurada nos secrets do repositório: registra e sai sem quebrar o pipeline.
+if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -z "${OPENAI_API_KEY:-}" ]; then
+  echo "> Agente ($AGENT) não executado: configure o segredo ANTHROPIC_API_KEY"
+  echo "> (Settings → Secrets and variables → Actions) para habilitar a análise automática."
+  exit 0
+fi
+
 case "$AGENT" in
   claude)
     # -p: não interativo; sem --allowedTools de escrita = somente leitura

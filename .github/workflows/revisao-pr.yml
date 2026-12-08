@@ -8,8 +8,13 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   revisar:
+    name: Revisão do PR (agente)
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     permissions:

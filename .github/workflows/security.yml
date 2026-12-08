@@ -9,15 +9,19 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   sast:
     name: Semgrep (SAST)
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write
+      security-events: write # enviar o SARIF do Semgrep para a aba Security
     container:
-      image: semgrep/semgrep:1.157.0
+      image: semgrep/semgrep:1.157.0@sha256:17d89ddd91a7729bbd5de09402f7f79a70204289e2a94635086e9db532a495f2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,7 +75,8 @@ jobs:
       - name: OSV-Scanner (backend + frontend)
         run: >-
           docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:v2.6.0
-          scan source --sbom /src/backend/target/bom.json --lockfile /src/frontend/package-lock.json
+          scan source --config /src/osv-scanner.toml
+          --sbom /src/backend/target/bom.json --lockfile /src/frontend/package-lock.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: sbom
@@ -114,7 +119,7 @@ jobs:
         run: |
           ./mvnw -B -q -DskipTests package
           nohup java -jar target/carteira-acoes-api-*.jar > ../api.log 2>&1 &
-          for i in $(seq 1 60); do curl -fs http://localhost:8085/actuator/health && break; sleep 2; done
+          for _ in $(seq 1 60); do curl -fs http://localhost:8085/actuator/health && break; sleep 2; done
       - name: ZAP API scan (OpenAPI)
         run: >-
           docker run --rm --network host -v "$PWD:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable
