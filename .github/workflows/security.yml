@@ -121,7 +121,9 @@ jobs:
           nohup java -jar target/carteira-acoes-api-*.jar > ../api.log 2>&1 &
           for _ in $(seq 1 60); do curl -fs http://localhost:8085/actuator/health && break; sleep 2; done
       - name: ZAP API scan (OpenAPI)
+        # o contêiner do ZAP roda como usuário "zap": libera escrita do relatório no workspace
         run: >-
+          chmod a+w "$PWD" &&
           docker run --rm --network host -v "$PWD:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable
           zap-api-scan.py -t http://localhost:8085/v3/api-docs -f openapi
           -c security/zap-rules.tsv -r zap-relatorio.html -I

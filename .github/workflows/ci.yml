@@ -100,7 +100,11 @@ jobs:
             sleep 2
           done
       - name: k6 — limiares do SLO
-        run: docker run --rm -i --network host -v "$PWD:/out" -e BASE_URL=http://localhost:8085 grafana/k6:2.3.0 run --summary-export=/out/k6-resumo.json - < perf/carteira.js
+        # o contêiner do k6 roda com outro usuário: libera escrita do resumo no workspace
+        run: |
+          chmod a+w "$PWD"
+          docker run --rm -i --network host -v "$PWD:/out" -e BASE_URL=http://localhost:8085 grafana/k6:2.3.0 run --summary-export=/out/k6-resumo.json - < perf/carteira.js
+          test -s k6-resumo.json
       - name: Resumo para o digest de observabilidade
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
